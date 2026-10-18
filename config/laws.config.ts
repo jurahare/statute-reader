@@ -6,7 +6,8 @@
 //
 // pcode：至全國法規資料庫查詢，網址格式如：
 //   https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0030001
-// ============================================================
+//
+// 律師高考命題大綱，參見，https://wwwc.moex.gov.tw/main/content/wHandMenuFile.ashx?file_id=2096 ============================================================
 
 export interface LawEntry {
   /** 全國法規資料庫法規代碼 */
@@ -66,7 +67,18 @@ export const laws: LawEntry[] = [
   { pcode: 'I0020004', customCategory: '行政法' }, // 國家賠償法
 
   // ── 勞社 -──────────────────────────────────
+  // 勞動基準法及施行細則、勞資爭議處理法、工
+  //會法第35條及施行細則第30-31條、團體協約法第6-7條、
+  //勞工保險條例及施行細則、勞工職業災害保險及保護法。
   { pcode: 'N0030001', customCategory: '勞社法' }, // 勞基法
+  { pcode: 'N0030002', customCategory: '勞社法' }, // 勞基施
+  { pcode: 'N0020007', customCategory: '勞社法' }, // 勞爭法
+  { pcode: 'N0020001', customCategory: '勞社法' }, // 工會法(只考第35條)
+  { pcode: 'N0020002', customCategory: '勞社法' }, // 工會施(只考施行細則第30-31條)
+  { pcode: 'N0020006', customCategory: '勞社法' }, // 團協(只考第6-7條)
+  { pcode: 'N0050001', customCategory: '勞社法' }, // 勞保條例
+  { pcode: 'N0050002', customCategory: '勞社法' }, // 勞保施
+  { pcode: 'N0050031', customCategory: '勞社法' }, // 災保法
 
   // ── 其他 ───────────────────────────────────
   { pcode: 'A0030133', customCategory: '其他' }, // 中標法
