@@ -9,9 +9,9 @@ export const siteConfig = {
   /** 專案名稱（站台標題） */
   projectName: '雲端法條本',
   /** 團隊名稱 */
-  teamName: 'LexHare',
+  teamName: 'JuraHare',
   /** 團隊首頁 */
-  teamHomepage: 'https://lex-hare.github.io',
+  teamHomepage: 'https://dev.jurahare.org/',
   /** 專案原始碼（GitHub repo） */
-  repoUrl: 'https://github.com/lex-hare/statute-reader',
+  repoUrl: 'https://github.com/jurahare/statute-reader',
 } as const
