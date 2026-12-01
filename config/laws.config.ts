@@ -79,6 +79,7 @@ export const laws: LawEntry[] = [
   { pcode: 'N0050001', customCategory: '勞社法' }, // 勞保條例
   { pcode: 'N0050002', customCategory: '勞社法' }, // 勞保施
   { pcode: 'N0050031', customCategory: '勞社法' }, // 災保法
+  { pcode: 'D0050046', customCategory: '勞社法' }, // 身權法
 
   // ── 其他 ───────────────────────────────────
   { pcode: 'A0030133', customCategory: '其他' }, // 中標法
