@@ -102,7 +102,11 @@ function extractJsonFromZip(zipBuf: Buffer): string {
 
 // ── API 型別 — 對應全國法規資料庫 JSON 端點回傳結構 ──
 
-const API_URL = 'https://law.moj.gov.tw/api/ch/law/json'
+/** 法律與命令分屬不同資料檔；施行細則屬於命令 */
+const API_URLS = {
+  法律: 'https://law.moj.gov.tw/api/ch/law/json',
+  命令: 'https://law.moj.gov.tw/api/ch/order/json',
+}
 
 interface RawLaw {
   LawLevel: string // 法規位階，如「法律」「憲法」
@@ -168,15 +172,11 @@ async function fetchWithRetry(
 
 // ── API 互動 — 下載整包 JSON（可能包在 ZIP 內），建立 pcode 查詢表 ──
 
-let cachedLawsByPcode: Map<string, RawLaw> | null = null
-
 const USER_AGENT = 'tw-laws-viewer/1.0 (GitHub Actions; +https://github.com/zane/tw-laws-viewer)'
 
-async function fetchAllLaws(): Promise<Map<string, RawLaw>> {
-  if (cachedLawsByPcode) return cachedLawsByPcode
-
-  console.log('請求 API …')
-  const res = await fetchWithRetry(API_URL, {
+async function fetchLaws(kind: keyof typeof API_URLS): Promise<Map<string, RawLaw>> {
+  console.log(`請求 API（${kind}）…`)
+  const res = await fetchWithRetry(API_URLS[kind], {
     headers: {
       Accept: 'application/json',
       'User-Agent': USER_AGENT,
@@ -216,7 +216,6 @@ async function fetchAllLaws(): Promise<Map<string, RawLaw>> {
   }
 
   console.log(`  📊 共 ${raw.Laws.length} 筆法規，${map.size} 筆可解析 pcode\n`)
-  cachedLawsByPcode = map
   return map
 }
 
@@ -308,7 +307,12 @@ interface SyncStats {
 
 async function main() {
   console.log('📡 開始同步全國法規資料庫 …\n')
-  const allLaws = await fetchAllLaws()
+  const allLaws = await fetchLaws('法律')
+
+  // 命令檔體積較大，清單中有法律檔查無的法規時才下載
+  if (laws.some((entry) => !allLaws.has(entry.pcode))) {
+    for (const [pcode, law] of await fetchLaws('命令')) allLaws.set(pcode, law)
+  }
 
   const stats: SyncStats = {
     total: laws.length,
@@ -322,7 +326,7 @@ async function main() {
     const raw = allLaws.get(entry.pcode)
 
     if (!raw) {
-      console.log(`  ${entry.pcode}  ✗ 找不到（確認 pcode 是否正確，或屬於命令位階）`)
+      console.log(`  ${entry.pcode}  ✗ 找不到（請確認 pcode 是否正確）`)
       stats.notFound++
       continue
     }
@@ -349,6 +353,9 @@ async function main() {
       stats.error++
     }
   }
+
+  // 其餘法規照常寫入，但以失敗結束，避免缺漏無人察覺
+  if (stats.notFound > 0 || stats.error > 0) process.exitCode = 1
 
   console.log(`\n── 同步摘要 ──`)
   console.log(
