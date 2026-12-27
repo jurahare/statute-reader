@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # 觸發 deploy.yml
 
     steps:
       - uses: actions/checkout@v7
@@ -31,17 +32,23 @@ jobs:
 
       - run: pnpm install
 
-      - run: pnpm sync
+      # 部分法規失敗時，仍先提交並部署其餘更新，最後才將本次執行標為失敗
+      - name: Sync laws
+        id: sync
+        continue-on-error: true
+        run: pnpm sync
 
       - name: Commit and push if changes
+        id: commit
+        env:
+          EVENT: ${{ github.event_name }}
+          REASON: ${{ github.event.inputs.reason }}
         run: |
           if [ -n "$(git status --porcelain content/laws/)" ]; then
             git config user.name 'github-actions[bot]'
             git config user.email 'github-actions[bot]@users.noreply.github.com'
             git add content/laws/
 
-            EVENT="${{ github.event_name }}"
-            REASON="${{ github.event.inputs.reason }}"
             if [ -n "$REASON" ]; then
               git commit -m "chore(sync): update law data" -m "$REASON"
             elif [ "$EVENT" = "schedule" ]; then
@@ -51,6 +58,20 @@ jobs:
             fi
 
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           else
             echo "No changes to commit"
           fi
+
+      # 以 GITHUB_TOKEN 推送的 commit 不會觸發 deploy.yml 的 push 事件，須明確啟動
+      - name: Deploy updated data
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
+
+      - name: Report incomplete sync
+        if: steps.sync.outcome == 'failure'
+        run: |
+          echo "::error::部分法規同步失敗，詳見 Sync laws 步驟的紀錄"
+          exit 1
