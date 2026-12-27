@@ -129,7 +129,8 @@ nav {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--pico-color, #333);
+  /* 不可用 --pico-color：框架在 button 上將它改設為按鈕反白字色（白） */
+  color: inherit;
   text-align: left;
   font-size: 0.85rem;
   font-weight: 600;
