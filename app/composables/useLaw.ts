@@ -1,5 +1,6 @@
 import type { LawContent } from '~/types/law'
 import { collectHeadings, withAnchors } from '~/utils/lawTree'
+import { staticCache } from '~/utils/staticCache'
 
 /**
  * 目前路由所指的法規；不在法規頁時為 null。
@@ -18,6 +19,7 @@ export function useLaw() {
       if (!pcode.value) return null
       return await queryCollection('laws').where('pcode', '=', pcode.value).first()
     },
+    { getCachedData: staticCache },
   )
 
   const law = computed(() => (request.data.value ?? null) as unknown as LawContent | null)
