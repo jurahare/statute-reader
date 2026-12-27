@@ -266,7 +266,7 @@ function mapRawToLawContent(raw: RawLaw, entry: LawEntry): LawContent {
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const CONTENT_DIR = join(__dirname, '..', 'content', 'laws')
 
-/** 讀取既有 JSON 檔（用於比對 lastAmended 是否變動）。 */
+/** 讀取既有 JSON 檔（用於比對內容是否變動）。 */
 function readExisting(pcode: string): LawContent | null {
   const filePath = join(CONTENT_DIR, `${pcode}.json`)
   if (!existsSync(filePath)) return null
@@ -276,6 +276,15 @@ function readExisting(pcode: string): LawContent | null {
     console.warn(`  ⚠ 讀取既有檔案失敗：${filePath}，將重新下載`)
     return null
   }
+}
+
+/**
+ * 比對同步日期以外的全部內容。
+ * 不能只看異動日期：施行日期註記、分類或解析規則改變時，異動日期並不會變。
+ */
+function isSameContent(a: LawContent, b: LawContent): boolean {
+  const serialize = (c: LawContent) => JSON.stringify({ ...c, lastSynced: '' })
+  return serialize(a) === serialize(b)
 }
 
 /** 寫入法規內容 JSON。 */
@@ -320,27 +329,17 @@ async function main() {
 
     try {
       const existing = readExisting(entry.pcode)
-      const rawDate = formatDateISO(raw.LawModifiedDate.trim())
+      const content = mapRawToLawContent(raw, entry)
 
-      if (existing && existing.lastAmended === rawDate) {
-        if (existing.customCategory !== entry.customCategory) {
-          existing.customCategory = entry.customCategory
-          writeContent(existing)
-          console.log(
-            `  ${entry.pcode}  △ ${raw.LawName.trim()}（customCategory 更新為「${entry.customCategory}」）`,
-          )
-          stats.updated++
-        } else {
-          console.log(`  ${entry.pcode}  - ${raw.LawName.trim()}（無變動，跳過）`)
-          stats.skipped++
-        }
+      if (existing && isSameContent(existing, content)) {
+        console.log(`  ${entry.pcode}  - ${content.name}（無變動，跳過）`)
+        stats.skipped++
         continue
       }
 
-      const content = mapRawToLawContent(raw, entry)
       writeContent(content)
       console.log(
-        `  ${entry.pcode}  ✓ ${content.name}（${content.body.length} 個頂層節點、異動日 ${rawDate}）`,
+        `  ${entry.pcode}  ✓ ${content.name}（${content.body.length} 個頂層節點、異動日 ${content.lastAmended}）`,
       )
       stats.updated++
     } catch (err) {
