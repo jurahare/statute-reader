@@ -1,5 +1,6 @@
 import { laws } from './config/laws.config'
 import { siteConfig } from './config/site.config'
+import { themeInitScript } from './config/theme'
 
 const ASSET_BASE_URL = siteConfig.teamHomepage + '/favicon'
 
@@ -25,6 +26,7 @@ export default defineNuxtConfig({
         { name: 'color-scheme', content: 'light dark' },
       ],
       title: siteConfig.projectName,
+      script: [{ innerHTML: themeInitScript, tagPosition: 'head' }],
       link: [
         {
           rel: 'apple-touch-icon',
