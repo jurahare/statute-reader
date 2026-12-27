@@ -22,6 +22,11 @@ export function parseContent(content: string): LawLine[] {
   })
 }
 
+/** 條文是否分項；僅有一項時，無論其下有無款、目，都不標示項次 */
+export function hasMultipleParagraphs(content: string): boolean {
+  return parseContent(content).filter((l) => l.text && l.type === 'xiang').length > 1
+}
+
 /** 引文置於「」內時，將其中的「」與『』互換，以符合引號的內外層用法 */
 function nestQuotes(text: string): string {
   const swap: Record<string, string> = { '「': '『', '」': '』', '『': '「', '』': '」' }

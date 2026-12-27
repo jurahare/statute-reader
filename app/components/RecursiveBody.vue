@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { articleId } from '~/utils/articleNo'
-import { parseContent } from '~/utils/lawContent'
+import { hasMultipleParagraphs, parseContent } from '~/utils/lawContent'
 import type { AnchoredNode } from '~/utils/lawTree'
 
 defineProps<{
@@ -36,7 +36,10 @@ function headingSize(level: number): string {
         {{ node.no }}
         <CopyArticleButton :law-name="lawName" :no="node.no" :content="node.content ?? ''" />
       </span>
-      <div class="article-body">
+      <div
+        class="article-body"
+        :class="{ 'multi-paragraph': hasMultipleParagraphs(node.content ?? '') }"
+      >
         <template v-for="(p, pi) in parseContent(node.content ?? '')" :key="pi">
           <p v-if="p.text" :class="`law-${p.type}`">{{ p.text }}</p>
         </template>
