@@ -50,4 +50,6 @@ pnpm generate
 
 ## 授權
 
-法規內容來自[全國法規資料庫](https://law.moj.gov.tw/)，依[政府資料開放授權條款-第1版](https://data.gov.tw/license)使用（法務部[政府網站資料開放宣告](https://law.moj.gov.tw/Service/Copyright.aspx)參照）。
+程式碼採 [MIT License](LICENSE)。
+
+`content/laws/` 與 `reference/` 之法規資料不在 MIT 授權範圍內：法規內容來自[全國法規資料庫](https://law.moj.gov.tw/)，依[政府資料開放授權條款-第1版](https://data.gov.tw/license)使用（法務部[政府網站資料開放宣告](https://law.moj.gov.tw/Service/Copyright.aspx)參照）。
