@@ -22,14 +22,20 @@ export function parseContent(content: string): LawLine[] {
   })
 }
 
+/** 引文置於「」內時，將其中的「」與『』互換，以符合引號的內外層用法 */
+function nestQuotes(text: string): string {
+  const swap: Record<string, string> = { '「': '『', '」': '』', '『': '「', '』': '」' }
+  return text.replace(/[「」『』]/g, (q) => swap[q]!)
+}
+
 /**
  * 將條文轉為引用文字。
- * - 多項：`第779條規定，「（第1項）……（第2項）……」`
- * - 單項：`第1條規定，「……」`（不標項次，與頁面上單項不顯示項次編號一致）
+ * - 多項：`民法第779條規定，「（第1項）……（第2項）……」`
+ * - 單項：`民法第1條規定，「……」`（不標項次，與頁面上單項不顯示項次編號一致）
  *
  * 項之劃分與畫面上的 `p.law-xiang` 相同；款、目併入其所屬之項。
  */
-export function formatArticleCitation(no: string, content: string): string {
+export function formatArticleCitation(lawName: string, no: string, content: string): string {
   const paragraphs: string[] = []
   for (const line of parseContent(content)) {
     if (!line.text) continue
@@ -45,5 +51,5 @@ export function formatArticleCitation(no: string, content: string): string {
       ? paragraphs.map((p, i) => `（第${i + 1}項）${p}`).join('')
       : (paragraphs[0] ?? '')
 
-  return `${no}規定，「${body}」`
+  return `${lawName}${no}規定，「${nestQuotes(body)}」`
 }

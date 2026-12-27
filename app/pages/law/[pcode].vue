@@ -58,7 +58,7 @@ function toChineseDate(iso: string): string {
     </details>
 
     <!-- 遞迴渲染 body -->
-    <RecursiveBody :nodes="body" />
+    <RecursiveBody :nodes="body" :law-name="law.name" />
   </div>
 
   <div v-else class="empty-state">找不到此法規（pcode: {{ pcode }}）</div>

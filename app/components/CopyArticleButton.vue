@@ -2,6 +2,7 @@
 import { formatArticleCitation } from '~/utils/lawContent'
 
 const props = defineProps<{
+  lawName: string
   no: string
   content: string
 }>()
@@ -29,7 +30,7 @@ async function writeClipboard(text: string): Promise<void> {
 
 async function copy() {
   try {
-    await writeClipboard(formatArticleCitation(props.no, props.content))
+    await writeClipboard(formatArticleCitation(props.lawName, props.no, props.content))
     copied.value = true
     clearTimeout(resetTimer)
     resetTimer = setTimeout(() => (copied.value = false), 1500)

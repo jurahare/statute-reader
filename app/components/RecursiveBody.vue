@@ -5,6 +5,7 @@ import type { AnchoredNode } from '~/utils/lawTree'
 
 defineProps<{
   nodes: AnchoredNode[]
+  lawName: string
 }>()
 
 /** 標題層級 → 字級：款(level 3)=1rem，每升一層 +0.14rem */
@@ -33,7 +34,7 @@ function headingSize(level: number): string {
     >
       <span class="article-no">
         {{ node.no }}
-        <CopyArticleButton :no="node.no" :content="node.content ?? ''" />
+        <CopyArticleButton :law-name="lawName" :no="node.no" :content="node.content ?? ''" />
       </span>
       <div class="article-body">
         <template v-for="(p, pi) in parseContent(node.content ?? '')" :key="pi">
@@ -43,6 +44,6 @@ function headingSize(level: number): string {
     </div>
 
     <!-- recurse children -->
-    <RecursiveBody v-if="node.children?.length" :nodes="node.children" />
+    <RecursiveBody v-if="node.children?.length" :nodes="node.children" :law-name="lawName" />
   </template>
 </template>
