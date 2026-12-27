@@ -2,31 +2,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
+import type { LawContent } from '../app/types/law'
 import { laws, type LawEntry } from '../config/laws.config'
-
-// ── 內部儲存型別（與 content.config.ts Zod schema 對應） ──
-
-interface LawNode {
-  type: 'heading' | 'article'
-  name?: string
-  level?: number
-  no?: string
-  content?: string
-  children: LawNode[]
-}
-
-interface LawContent {
-  pcode: string
-  name: string
-  customCategory: string
-  lawLevel: string
-  isAbolished: boolean
-  lastSynced: string
-  lastAmended: string
-  effectiveNote?: string
-  lawUrl?: string
-  body: LawNode[]
-}
+import { buildBody, type RawArticle } from './lawBody'
 
 // ── ZIP 解壓縮 — 掃描全部條目，找出 .json 檔，支援 store/deflate ──
 
@@ -125,12 +103,6 @@ function extractJsonFromZip(zipBuf: Buffer): string {
 // ── API 型別 — 對應全國法規資料庫 JSON 端點回傳結構 ──
 
 const API_URL = 'https://law.moj.gov.tw/api/ch/law/json'
-
-interface RawArticle {
-  ArticleType: 'C' | 'A' // C = 章節標題（含編/章/節/款）, A = 條文
-  ArticleNo?: string // 條號，僅 ArticleType='A' 時有值
-  ArticleContent: string // 條文內容或章節標題文字
-}
 
 interface RawLaw {
   LawLevel: string // 法規位階，如「法律」「憲法」
@@ -255,143 +227,6 @@ function extractPcode(lawUrl: string): string | null {
   } catch {
     return null
   }
-}
-
-// ═══════════════════════════════════════════════════════════════
-//  章節層級偵測 — 從 heading 文字的前置縮排空白數判斷之
-// ═══════════════════════════════════════════════════════════════
-
-/**
- * 從章節標題字串估算層級。
- * 規則：4 個半形空格 ≈ 一層（編=0, 章=1, 節=2, 款=3, …）
- */
-function getIndentLevel(text: string): number {
-  const match = text.match(/^(\s*)/)
-  if (!match || !match[1]) return 0
-  return Math.round(match[1].length / 4)
-}
-
-// ── 文字正規化 — 章節/條號格式轉換 ──
-
-/** 中文數字 → 阿拉伯數字（支援 零～九百九十九） */
-function chineseToArabic(text: string): string {
-  const map: Record<string, number> = {
-    零: 0,
-    一: 1,
-    二: 2,
-    三: 3,
-    四: 4,
-    五: 5,
-    六: 6,
-    七: 7,
-    八: 8,
-    九: 9,
-    十: 10,
-    百: 100,
-  }
-
-  let result = 0
-  let current = 0
-
-  for (const char of text) {
-    const val = map[char]
-    if (val === undefined) return text
-    if (val >= 10) {
-      current = (current || 1) * val
-      result += current
-      current = 0
-    } else {
-      current = val
-    }
-  }
-  result += current
-  return String(result)
-}
-
-/**
- * 正規化章節標題。
- * "第 一 章 總則"       → "第1章　總則"
- * "第 五 章 之一 外國公司" → "第5章之1　外國公司"
- */
-function normalizeHeading(text: string): string {
-  const m = text.match(
-    /^(第\s*[一二三四五六七八九十百零]+\s*(?:編|章|節|款)(?:\s*之\s*[一二三四五六七八九十百零]+)?)\s*(.*)$/,
-  )
-  if (!m) return text
-
-  let id = m[1]!
-  const name = m[2]!
-
-  id = id.replace(/\s+/g, '')
-  id = id.replace(/之([一二三四五六七八九十百零]+)/g, (_, n) => '之' + chineseToArabic(n))
-  id = id.replace(/[一二三四五六七八九十百零]+/g, (s) => chineseToArabic(s))
-
-  return id + '\u3000' + name
-}
-
-/**
- * 正規化條號。
- * "第 1 條"   → "第1條"
- * "第 1-1 條" → "第1條之1"
- */
-function normalizeArticleNo(no: string): string {
-  let result = no.replace(/\s+/g, '')
-  result = result.replace(/^第(\d+)-(\d+)條$/, '第$1條之$2')
-  return result
-}
-
-// ── 樹狀結構解析 — 將 API 的 flat 條文列表轉為巢狀 body tree ──
-
-/**
- * 根據 ArticleType 與縮排層級，將 flat 列表轉為巢狀 LawNode 樹。
- * - ArticleType 'C' → heading 節點（依縮排決定父子關係）
- * - ArticleType 'A' → article 節點（掛在當前 stack 頂層 heading 下）
- */
-function buildBody(rawArticles: RawArticle[]): LawNode[] {
-  const root: LawNode[] = []
-  const stack: LawNode[] = [] // 每層目前作用中的 heading
-
-  for (const item of rawArticles) {
-    if (item.ArticleType === 'C') {
-      // ── 章節標題 ──
-      const level = getIndentLevel(item.ArticleContent)
-      const node: LawNode = {
-        type: 'heading',
-        name: normalizeHeading(item.ArticleContent.trim()),
-        level,
-        children: [],
-      }
-
-      // 退棧：彈出所有層級 ≥ 當前層級的節點，找到父節點
-      while (stack.length > 0) {
-        const top = stack[stack.length - 1]!
-        if ((top.level ?? 0) < level) break
-        stack.pop()
-      }
-
-      if (stack.length === 0) {
-        root.push(node) // 頂層 heading
-      } else {
-        stack[stack.length - 1]!.children.push(node) // 掛在父 heading 下
-      }
-      stack.push(node)
-    } else if (item.ArticleType === 'A' && item.ArticleNo) {
-      // ── 條文 ──
-      const article: LawNode = {
-        type: 'article',
-        no: normalizeArticleNo(item.ArticleNo.trim()),
-        content: item.ArticleContent.trim(),
-        children: [],
-      }
-      if (stack.length === 0) {
-        root.push(article) // 無章節的罕見情況
-      } else {
-        stack[stack.length - 1]!.children.push(article)
-      }
-    }
-  }
-
-  return root
 }
 
 // ── 日期與資料映射 ──

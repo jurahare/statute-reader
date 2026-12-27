@@ -2424,8 +2424,8 @@
           "children": [
             {
               "type": "heading",
-              "name": "第 一 目  普通清算",
-              "level": 3,
+              "name": "第1目　普通清算",
+              "level": 4,
               "children": [
                 {
                   "type": "article",
@@ -2509,8 +2509,8 @@
             },
             {
               "type": "heading",
-              "name": "第 二 目  特別清算",
-              "level": 3,
+              "name": "第2目　特別清算",
+              "level": 4,
               "children": [
                 {
                   "type": "article",

@@ -2217,8 +2217,8 @@
               "children": [
                 {
                   "type": "heading",
-                  "name": "第 一 目  通則",
-                  "level": 3,
+                  "name": "第1目　通則",
+                  "level": 4,
                   "children": [
                     {
                       "type": "article",
@@ -2362,8 +2362,8 @@
                 },
                 {
                   "type": "heading",
-                  "name": "第 二 目  人證",
-                  "level": 3,
+                  "name": "第2目　人證",
+                  "level": 4,
                   "children": [
                     {
                       "type": "article",
@@ -2531,8 +2531,8 @@
                 },
                 {
                   "type": "heading",
-                  "name": "第 三 目  鑑定",
-                  "level": 3,
+                  "name": "第3目　鑑定",
+                  "level": 4,
                   "children": [
                     {
                       "type": "article",
@@ -2640,8 +2640,8 @@
                 },
                 {
                   "type": "heading",
-                  "name": "第 四 目  書證",
-                  "level": 3,
+                  "name": "第4目　書證",
+                  "level": 4,
                   "children": [
                     {
                       "type": "article",
@@ -2791,8 +2791,8 @@
                 },
                 {
                   "type": "heading",
-                  "name": "第 五 目  勘驗",
-                  "level": 3,
+                  "name": "第5目　勘驗",
+                  "level": 4,
                   "children": [
                     {
                       "type": "article",
@@ -2822,8 +2822,8 @@
                 },
                 {
                   "type": "heading",
-                  "name": "第 五 目之一 當事人訊問",
-                  "level": 3,
+                  "name": "第5目之1　當事人訊問",
+                  "level": 4,
                   "children": [
                     {
                       "type": "article",
@@ -2847,8 +2847,8 @@
                 },
                 {
                   "type": "heading",
-                  "name": "第 六 目  證據保全",
-                  "level": 3,
+                  "name": "第6目　證據保全",
+                  "level": 4,
                   "children": [
                     {
                       "type": "article",
