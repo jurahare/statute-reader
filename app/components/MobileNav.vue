@@ -100,10 +100,10 @@ const navButtons = computed(() =>
     <Teleport to="body">
       <div class="drawer-overlay" :class="{ open: showOverlay }" @click="closeDrawer" />
       <div class="drawer-pane left" :class="{ open: showLeft }">
-        <LawSidebar />
+        <LawSidebar @navigate="closeDrawer" />
       </div>
       <div class="drawer-pane right" :class="{ open: showRight }">
-        <ChapterIndex />
+        <ChapterIndex @navigate="closeDrawer" />
       </div>
     </Teleport>
   </ClientOnly>

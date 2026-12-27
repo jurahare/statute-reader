@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { shouldFocusSearch } from '~/composables/useSearchFocus'
 
+/** navigate：使用者已選定目的地，供抽屜據以關閉 */
+const emit = defineEmits<{ navigate: [] }>()
+
 const route = useRoute()
 const currentPcode = computed(() => (route.params.pcode as string) || null)
 const searchQuery = ref('')
@@ -97,6 +100,7 @@ watch(
           :to="`/law/${law.pcode}`"
           class="accordion-law-link"
           :class="{ active: law.pcode === currentPcode, abolished: law.isAbolished }"
+          @click="emit('navigate')"
         >
           {{ law.name }}
         </NuxtLink>
