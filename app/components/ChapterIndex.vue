@@ -1,24 +1,8 @@
 <script setup lang="ts">
 import { currentLaw } from '~/composables/useCurrentLaw'
+import { collectHeadings, withAnchors } from '~/utils/lawTree'
 
-function collectHeadings(nodes: any[]): any[] {
-  const result: any[] = []
-  for (const node of nodes) {
-    if (node.type === 'heading' && node.name) {
-      result.push(node)
-    }
-    if (node.children?.length) {
-      result.push(...collectHeadings(node.children))
-    }
-  }
-  return result
-}
-
-function slugify(text: string): string {
-  return text.replace(/\s+/g, '-').replace(/[^\w\u4e00-\u9fff-]/g, '')
-}
-
-const headings = computed(() => collectHeadings(currentLaw.value?.body ?? []))
+const headings = computed(() => collectHeadings(withAnchors(currentLaw.value?.body ?? [])))
 </script>
 
 <template>
@@ -26,11 +10,11 @@ const headings = computed(() => collectHeadings(currentLaw.value?.body ?? []))
     <div class="chapter-index-title">章節索引</div>
     <ArticleJump />
     <a
-      v-for="(h, hi) in headings"
-      :key="hi"
-      :href="`#h-${slugify(h.name)}`"
+      v-for="h in headings"
+      :key="h.id"
+      :href="`#${h.id}`"
       class="chapter-index-link"
-      :style="{ paddingLeft: `${(h.level ?? 0) * 0.6 + 0.5}rem` }"
+      :style="{ paddingLeft: `${h.level * 0.6 + 0.5}rem` }"
     >
       {{ h.name }}
     </a>

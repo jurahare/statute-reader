@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { currentLaw } from '~/composables/useCurrentLaw'
+import { collectHeadings, withAnchors } from '~/utils/lawTree'
 import { siteConfig } from '~~/config/site.config'
 
 const route = useRoute()
@@ -30,25 +31,8 @@ function toChineseDate(iso: string): string {
   return iso
 }
 
-// ── 遞迴收集所有 heading 節點供 TOC 使用 ──
-function collectHeadings(nodes: any[]): any[] {
-  const result: any[] = []
-  for (const node of nodes) {
-    if (node.type === 'heading' && node.name) {
-      result.push(node)
-    }
-    if (node.children?.length) {
-      result.push(...collectHeadings(node.children))
-    }
-  }
-  return result
-}
-
-function slugify(text: string): string {
-  return text.replace(/\s+/g, '-').replace(/[^\w\u4e00-\u9fff-]/g, '')
-}
-
-const headings = computed(() => collectHeadings((law.value as any)?.body ?? []))
+const body = computed(() => withAnchors((law.value as any)?.body ?? []))
+const headings = computed(() => collectHeadings(body.value))
 </script>
 
 <template>
@@ -79,18 +63,18 @@ const headings = computed(() => collectHeadings((law.value as any)?.body ?? []))
       <summary>章節索引</summary>
       <ArticleJump />
       <a
-        v-for="(h, hi) in headings"
-        :key="hi"
-        :href="`#h-${slugify(h.name)}`"
+        v-for="h in headings"
+        :key="h.id"
+        :href="`#${h.id}`"
         class="inline-toc-chapter"
-        :style="{ paddingLeft: `${(h.level ?? 0) * 0.6 + 0.25}rem` }"
+        :style="{ paddingLeft: `${h.level * 0.6 + 0.25}rem` }"
       >
         {{ h.name }}
       </a>
     </details>
 
     <!-- 遞迴渲染 body -->
-    <RecursiveBody :nodes="(law as any).body" />
+    <RecursiveBody :nodes="body" />
   </div>
 
   <div v-else class="empty-state">找不到此法規（pcode: {{ pcode }}）</div>
