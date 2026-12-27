@@ -20,15 +20,15 @@ UI 須對應三種使用情境：
 
 ## 3. 技術棧（未經使用者同意不可更動）
 
-| 項目      | 選擇                                                     |
-| --------- | -------------------------------------------------------- |
-| Framework | Nuxt 4 + TypeScript                                      |
-| 內容層    | `@nuxt/content` v3（`type: 'data'` collection，讀 JSON） |
-| 樣式      | Pico CSS **class-less** 版本 + 自訂 `main.css`           |
-| 資料儲存  | Git 版控的 JSON（無資料庫、無後端）                      |
-| 部署      | GitHub Pages，`nuxt generate` → `.output/public`         |
-| 套件管理  | pnpm，版本以 `package.json` 的 `packageManager` 為準     |
-| 流量統計  | Umami（`@nuxt/scripts`，僅 production）                  |
+| 項目      | 選擇                                                          |
+| --------- | ------------------------------------------------------------- |
+| Framework | Nuxt 4 + TypeScript                                           |
+| 內容層    | `@nuxt/content` v3（`type: 'data'` collection，讀 JSON）      |
+| 樣式      | Blades CSS（Pico fork，變數沿用 `--pico-*`）+ 自訂 `main.css` |
+| 資料儲存  | Git 版控的 JSON（無資料庫、無後端）                           |
+| 部署      | GitHub Pages，`nuxt generate` → `.output/public`              |
+| 套件管理  | pnpm，版本以 `package.json` 的 `packageManager` 為準          |
+| 流量統計  | Umami（`@nuxt/scripts`，僅 production）                       |
 
 網站位於子路徑 `/statute-reader/`（`nuxt.config.ts` 的 `app.baseURL`），故連結請用 `NuxtLink`，不要寫死根路徑。
 
@@ -51,11 +51,14 @@ UI 須對應三種使用情境：
 
 ### 已知陷阱
 
+先前掉過的坑：
+
 - 異動日期不變，內容仍可能改變（例如《憲法》曾只修訂標點），所以要比對內容，不能只比日期。
 - 章節層級依「編章節款目」的字面判斷，不能依縮排。
 - 《憲法》的款寫成「一　」（全形空格），其他法規寫成「一、」。
 - 條號儲存時已正規化為「第15條之1」，不是 API 原本的「第 15-1 條」。
 - 不同章會有同名標題（如「第1節　通則」），錨點 id 須由 `withAnchors()` 產生。
+- 框架會在 `button`、`a` 上改寫 `--pico-color`，自訂按鈕的文字顏色請用 `inherit`。
 
 儲存格式見 `content.config.ts` 與 `app/types/law.ts`，兩者須同步修改。
 
