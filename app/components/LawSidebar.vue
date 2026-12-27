@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import { categoryOrder, laws as lawConfig } from '~~/config/laws.config'
 import { shouldFocusSearch } from '~/composables/useSearchFocus'
-
-interface LawItem {
-  pcode: string
-  name: string
-  customCategory: string
-  isAbolished: boolean
-}
 
 const route = useRoute()
 const currentPcode = computed(() => (route.params.pcode as string) || null)
@@ -25,42 +17,7 @@ watch(shouldFocusSearch, (val) => {
   }
 })
 
-const { data: allLaws } = await useAsyncData('sidebar-laws', () => {
-  return queryCollection('laws').all()
-})
-
-const laws = computed<LawItem[]>(() => (allLaws.value ?? []) as unknown as LawItem[])
-
-// 依 categoryOrder 排序分類，分類內依 laws.config.ts 的順序排列
-const grouped = computed(() => {
-  // 建立 pcode → 順位對照表
-  const pcodeRank = new Map(lawConfig.map((l, i) => [l.pcode, i]))
-
-  const map = new Map<string, LawItem[]>()
-  for (const law of laws.value) {
-    const cat = law.customCategory
-    if (!map.has(cat)) map.set(cat, [])
-    map.get(cat)!.push(law)
-  }
-
-  // 各分類內的法規依 config 順序排列
-  for (const [, items] of map) {
-    items.sort((a, b) => (pcodeRank.get(a.pcode) ?? 999) - (pcodeRank.get(b.pcode) ?? 999))
-  }
-
-  const ordered: string[] = []
-  for (const cat of categoryOrder) {
-    if (map.has(cat)) ordered.push(cat)
-  }
-  for (const cat of map.keys()) {
-    if (!categoryOrder.includes(cat)) ordered.push(cat)
-  }
-
-  return ordered.map((cat) => ({
-    category: cat,
-    laws: map.get(cat)!,
-  }))
-})
+const { laws, grouped } = await useLawList()
 
 // 搜尋篩選
 const displayGroups = computed(() => {

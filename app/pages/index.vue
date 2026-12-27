@@ -1,49 +1,7 @@
 <script setup lang="ts">
-import { categoryOrder, laws as lawConfig } from '~~/config/laws.config'
 import { siteConfig } from '~~/config/site.config'
 
-interface LawItem {
-  pcode: string
-  name: string
-  customCategory: string
-  isAbolished: boolean
-}
-
-const { data: allLaws } = await useAsyncData('home-laws', () => {
-  return queryCollection('laws').all()
-})
-
-const laws = computed<LawItem[]>(() => (allLaws.value ?? []) as unknown as LawItem[])
-
-const grouped = computed(() => {
-  const pcodeRank = new Map(lawConfig.map((l, i) => [l.pcode, i]))
-
-  const map = new Map<string, LawItem[]>()
-  for (const law of laws.value) {
-    const cat = law.customCategory
-    if (!map.has(cat)) map.set(cat, [])
-    map.get(cat)!.push(law)
-  }
-
-  for (const [, items] of map) {
-    items.sort((a, b) => (pcodeRank.get(a.pcode) ?? 999) - (pcodeRank.get(b.pcode) ?? 999))
-  }
-
-  const ordered: string[] = []
-  for (const cat of categoryOrder) {
-    if (map.has(cat)) ordered.push(cat)
-  }
-  for (const cat of map.keys()) {
-    if (!categoryOrder.includes(cat)) ordered.push(cat)
-  }
-
-  return ordered
-    .filter((cat) => map.has(cat))
-    .map((cat) => ({
-      category: cat,
-      laws: map.get(cat)!,
-    }))
-})
+const { laws, grouped } = await useLawList()
 </script>
 
 <template>
