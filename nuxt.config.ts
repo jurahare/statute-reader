@@ -14,7 +14,7 @@ export default defineNuxtConfig({
   // 鎖定 Nuxt 的功能時間點；未來如有破壞性變更，更新於此時點之後，將暫不套用該更新
   compatibilityDate: '2026-06-11',
 
-  css: ['@picocss/pico/css/pico.classless.min.css', '~/assets/css/main.css'],
+  css: ['@sveti/blades/css/blades.min.css', '~/assets/css/main.css'],
 
   app: {
     baseURL: '/statute-reader/',

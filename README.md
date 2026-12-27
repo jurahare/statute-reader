@@ -17,7 +17,7 @@
 | -------- | ------------------------------------------------ |
 | 框架     | Nuxt 4 + TypeScript                              |
 | 內容層   | @nuxt/content v3                                 |
-| 樣式     | Pico CSS class-less + 自訂 CSS                   |
+| 樣式     | Blades CSS（Pico fork）class-less + 自訂 CSS     |
 | 部署     | GitHub Pages（純靜態）                           |
 | 資料同步 | GitHub Actions 每週排程從全國法規資料庫 API 獲取 |
 
