@@ -24,6 +24,10 @@ function closeDrawer() {
   activeDrawer.value = 'none'
 }
 
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeDrawer()
+}
+
 const showOverlay = computed(() => activeDrawer.value !== 'none')
 const showLeft = computed(() => activeDrawer.value === 'toc' || activeDrawer.value === 'search')
 const showRight = computed(() => activeDrawer.value === 'chapter')
@@ -37,10 +41,12 @@ function checkMobile() {
 onMounted(() => {
   checkMobile()
   window.addEventListener('resize', checkMobile)
+  window.addEventListener('keydown', onKeydown)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', checkMobile)
+  window.removeEventListener('keydown', onKeydown)
 })
 
 // 底部按鈕清單：無章節時隱藏「章節」鈕
@@ -76,6 +82,8 @@ const navButtons = computed(() =>
     <button
       v-for="btn in navButtons"
       :key="btn.key"
+      type="button"
+      :aria-expanded="activeDrawer === btn.key"
       @click="toggleDrawer(btn.key)"
       style="
         flex: 1;
@@ -91,7 +99,7 @@ const navButtons = computed(() =>
         padding: 0.25rem;
       "
     >
-      <span style="font-size: 1.2rem">{{ btn.icon }}</span>
+      <span style="font-size: 1.2rem" aria-hidden="true">{{ btn.icon }}</span>
       <span>{{ btn.label }}</span>
     </button>
   </div>
@@ -99,10 +107,11 @@ const navButtons = computed(() =>
   <ClientOnly>
     <Teleport to="body">
       <div class="drawer-overlay" :class="{ open: showOverlay }" @click="closeDrawer" />
-      <div class="drawer-pane left" :class="{ open: showLeft }">
+      <!-- 關閉的抽屜只是移出畫面，須以 inert 排除鍵盤焦點與螢幕閱讀器 -->
+      <div class="drawer-pane left" :class="{ open: showLeft }" :inert="!showLeft">
         <LawSidebar @navigate="closeDrawer" />
       </div>
-      <div class="drawer-pane right" :class="{ open: showRight }">
+      <div class="drawer-pane right" :class="{ open: showRight }" :inert="!showRight">
         <ChapterIndex @navigate="closeDrawer" />
       </div>
     </Teleport>

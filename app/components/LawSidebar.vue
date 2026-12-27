@@ -75,7 +75,7 @@ watch(
 </script>
 
 <template>
-  <nav>
+  <nav aria-label="法規目錄">
     <div class="sidebar-search">
       <input
         ref="searchInput"
@@ -89,10 +89,15 @@ watch(
     <div v-if="!laws.length" class="empty-state">尚無法規資料</div>
 
     <div v-for="group in displayGroups" :key="group.category" class="accordion-category">
-      <div class="accordion-summary" @click="toggleCategory(group.category)">
+      <button
+        type="button"
+        class="accordion-summary"
+        :aria-expanded="isOpen(group.category)"
+        @click="toggleCategory(group.category)"
+      >
         <span>{{ group.category }}</span>
-        <span class="accordion-arrow" :class="{ open: isOpen(group.category) }">▸</span>
-      </div>
+        <span class="accordion-arrow" aria-hidden="true">▸</span>
+      </button>
       <div v-show="isOpen(group.category)" class="accordion-body">
         <NuxtLink
           v-for="law in group.laws"
@@ -100,6 +105,7 @@ watch(
           :to="`/law/${law.pcode}`"
           class="accordion-law-link"
           :class="{ active: law.pcode === currentPcode, abolished: law.isAbolished }"
+          :aria-current="law.pcode === currentPcode ? 'page' : undefined"
           @click="emit('navigate')"
         >
           {{ law.name }}
@@ -114,8 +120,17 @@ nav {
   display: block;
 }
 
+/* 覆寫 Pico class-less 對 button 的預設樣式 */
 .accordion-summary {
+  width: 100%;
+  margin: 0;
   padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pico-color, #333);
+  text-align: left;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -129,12 +144,17 @@ nav {
   background: var(--pico-muted-border-color, #f0f0f0);
 }
 
+.accordion-summary:focus-visible {
+  outline: 2px solid var(--pico-primary, #0066cc);
+  outline-offset: -2px;
+}
+
 .accordion-arrow {
   font-size: 0.7rem;
   transition: transform 0.2s ease;
 }
 
-.accordion-arrow.open {
+.accordion-summary[aria-expanded='true'] .accordion-arrow {
   transform: rotate(90deg);
 }
 </style>

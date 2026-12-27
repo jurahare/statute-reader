@@ -179,32 +179,6 @@ body {
   border-bottom: 1px solid var(--pico-muted-border-color, #eee);
 }
 
-.accordion-category > summary {
-  padding: 0.4rem 0.75rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  user-select: none;
-}
-
-.accordion-category > summary::after {
-  content: '▸';
-  font-size: 0.7rem;
-  transition: transform 0.2s ease;
-}
-
-.accordion-category[open] > summary::after {
-  transform: rotate(90deg);
-}
-
-.accordion-category > summary::-webkit-details-marker {
-  display: none;
-}
-
 .accordion-law-link {
   display: block;
   padding: 0.3rem 0.75rem 0.3rem 1.5rem;

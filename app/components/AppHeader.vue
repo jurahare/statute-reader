@@ -18,8 +18,8 @@ const { icon, label, toggle } = useTheme()
         {{ siteConfig.teamName }}
       </a>
     </div>
-    <button class="theme-toggle" :aria-label="`切換至${label}色主題`" @click="toggle">
-      <span>{{ icon }}</span>
+    <button type="button" class="theme-toggle" :aria-label="`切換至${label}色主題`" @click="toggle">
+      <span aria-hidden="true">{{ icon }}</span>
       <span>{{ label }}</span>
     </button>
   </header>
