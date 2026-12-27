@@ -2,7 +2,8 @@
 import LawSidebar from '~/components/LawSidebar.vue'
 import ChapterIndex from '~/components/ChapterIndex.vue'
 import { shouldFocusSearch } from '~/composables/useSearchFocus'
-import { hasHeadings } from '~/composables/useCurrentLaw'
+
+const { headings } = useLaw()
 
 type Drawer = 'none' | 'search' | 'toc' | 'chapter'
 
@@ -44,7 +45,7 @@ onUnmounted(() => {
 
 // 底部按鈕清單：無章節時隱藏「章節」鈕
 const navButtons = computed(() =>
-  hasHeadings.value
+  headings.value.length
     ? [
         { key: 'toc' as Drawer, icon: '📋', label: '目錄' },
         { key: 'search' as Drawer, icon: '🔍', label: '搜尋' },

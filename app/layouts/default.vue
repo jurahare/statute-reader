@@ -4,7 +4,8 @@ import AppFooter from '~/components/AppFooter.vue'
 import LawSidebar from '~/components/LawSidebar.vue'
 import ChapterIndex from '~/components/ChapterIndex.vue'
 import MobileNav from '~/components/MobileNav.vue'
-import { hasHeadings } from '~/composables/useCurrentLaw'
+
+const { headings } = useLaw()
 </script>
 
 <template>
@@ -16,7 +17,7 @@ import { hasHeadings } from '~/composables/useCurrentLaw'
     <main id="main-content">
       <slot />
     </main>
-    <aside v-if="hasHeadings" id="sidebar-right">
+    <aside v-if="headings.length" id="sidebar-right">
       <ChapterIndex />
     </aside>
     <AppFooter />

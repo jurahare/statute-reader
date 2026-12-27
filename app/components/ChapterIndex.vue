@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { currentLaw } from '~/composables/useCurrentLaw'
-import { collectHeadings, withAnchors } from '~/utils/lawTree'
-
-const headings = computed(() => collectHeadings(withAnchors(currentLaw.value?.body ?? [])))
+const { headings } = useLaw()
 </script>
 
 <template>

@@ -1,23 +1,12 @@
 <script setup lang="ts">
-import { currentLaw } from '~/composables/useCurrentLaw'
-import { collectHeadings, withAnchors } from '~/utils/lawTree'
 import { siteConfig } from '~~/config/site.config'
 
-const route = useRoute()
-const pcode = computed(() => route.params.pcode as string)
-
-const { data: law } = await useAsyncData(`law-${pcode.value}`, () =>
-  queryCollection('laws').where('pcode', '=', pcode.value).first(),
-)
-
-watchEffect(() => {
-  currentLaw.value = (law.value as any) ?? null
-})
+const { pcode, law, body, headings, ready } = useLaw()
+await ready
 
 useHead({
-  title: law.value
-    ? `${(law.value as any).name} — ${siteConfig.projectName}`
-    : siteConfig.projectName,
+  title: () =>
+    law.value ? `${law.value.name} — ${siteConfig.projectName}` : siteConfig.projectName,
 })
 
 function toChineseDate(iso: string): string {
@@ -30,22 +19,19 @@ function toChineseDate(iso: string): string {
   }
   return iso
 }
-
-const body = computed(() => withAnchors((law.value as any)?.body ?? []))
-const headings = computed(() => collectHeadings(body.value))
 </script>
 
 <template>
   <div v-if="law">
     <header class="law-header">
-      <h1>{{ (law as any).name }}</h1>
+      <h1>{{ law.name }}</h1>
       <div class="law-meta">
-        <span>{{ (law as any).lawLevel }}位階</span>
-        <span v-if="(law as any).isAbolished" class="badge-abolished">（已廢止）</span>
-        <span> · 最後異動日期：{{ toChineseDate((law as any).lastAmended) }}</span>
+        <span>{{ law.lawLevel }}位階</span>
+        <span v-if="law.isAbolished" class="badge-abolished">（已廢止）</span>
+        <span> · 最後異動日期：{{ toChineseDate(law.lastAmended) }}</span>
         <a
-          v-if="(law as any).lawUrl"
-          :href="(law as any).lawUrl"
+          v-if="law.lawUrl"
+          :href="law.lawUrl"
           target="_blank"
           rel="noopener"
           class="law-source-link"
@@ -53,9 +39,7 @@ const headings = computed(() => collectHeadings(body.value))
           全國法規資料庫
         </a>
       </div>
-      <div v-if="(law as any).effectiveNote" class="law-effective-note">
-        ⚠ {{ (law as any).effectiveNote }}
-      </div>
+      <div v-if="law.effectiveNote" class="law-effective-note">⚠ {{ law.effectiveNote }}</div>
     </header>
 
     <!-- 半寬模式內嵌摺疊 TOC -->
