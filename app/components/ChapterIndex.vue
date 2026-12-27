@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { currentLaw } from '~/composables/useCurrentLaw'
 
-const jumpNo = ref('')
-function jumpToArticle() {
-  const no = parseInt(jumpNo.value, 10)
-  if (!no) return
-  const target = document.getElementById(`article-第 ${no} 條`)
-  if (target) {
-    target.scrollIntoView({ behavior: 'smooth' })
-  }
-}
-
 function collectHeadings(nodes: any[]): any[] {
   const result: any[] = []
   for (const node of nodes) {
@@ -34,15 +24,7 @@ const headings = computed(() => collectHeadings(currentLaw.value?.body ?? []))
 <template>
   <nav v-if="headings.length" aria-label="章節索引">
     <div class="chapter-index-title">章節索引</div>
-    <div class="article-jump">
-      <input
-        v-model="jumpNo"
-        type="number"
-        min="1"
-        placeholder="輸入條號跳轉..."
-        @keyup.enter="jumpToArticle"
-      />
-    </div>
+    <ArticleJump />
     <a
       v-for="(h, hi) in headings"
       :key="hi"

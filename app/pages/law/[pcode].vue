@@ -30,16 +30,6 @@ function toChineseDate(iso: string): string {
   return iso
 }
 
-const jumpNo = ref('')
-function jumpToArticle() {
-  const no = parseInt(jumpNo.value, 10)
-  if (!no) return
-  const target = document.getElementById(`article-第 ${no} 條`)
-  if (target) {
-    target.scrollIntoView({ behavior: 'smooth' })
-  }
-}
-
 // ── 遞迴收集所有 heading 節點供 TOC 使用 ──
 function collectHeadings(nodes: any[]): any[] {
   const result: any[] = []
@@ -87,15 +77,7 @@ const headings = computed(() => collectHeadings((law.value as any)?.body ?? []))
     <!-- 半寬模式內嵌摺疊 TOC -->
     <details v-if="headings.length" class="inline-toc">
       <summary>章節索引</summary>
-      <div class="article-jump">
-        <input
-          v-model="jumpNo"
-          type="number"
-          min="1"
-          placeholder="輸入條號跳轉..."
-          @keyup.enter="jumpToArticle"
-        />
-      </div>
+      <ArticleJump />
       <a
         v-for="(h, hi) in headings"
         :key="hi"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { articleId } from '~/utils/articleNo'
 import { parseContent } from '~/utils/lawContent'
 
 function slugify(text: string): string {
@@ -35,7 +36,7 @@ function headingSize(level: number): string {
     <!-- article -->
     <div
       v-else-if="node.type === 'article' && node.no"
-      :id="`article-${node.no}`"
+      :id="articleId(node.no)"
       class="article-block"
     >
       <span class="article-no">
